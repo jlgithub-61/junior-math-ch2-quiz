@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國一上 數學第 2 章 進階卷｜標準分解式與分數運算</title>
+<style>
+  :root{--bg:#f5f7fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--brand:#2563eb;--ok:#16a34a;--bad:#dc2626;--line:#e5e7eb}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+  header{position:sticky;top:0;z-index:10;background:var(--brand);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  header h1{font-size:17px;margin:0}
+  .stat{font-size:14px;display:flex;gap:16px}
+  main{max-width:820px;margin:0 auto;padding:16px}
+  .intro{background:var(--card);border-radius:12px;padding:16px 20px;margin-bottom:16px;border:1px solid var(--line);font-size:15px}
+  .intro ul{margin:6px 0 0;padding-left:20px}
+  .sec{margin:24px 0 8px;font-size:18px;font-weight:700;color:var(--brand);border-left:5px solid var(--brand);padding-left:10px}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:12px}
+  .q.right{border-color:var(--ok);background:#f0fdf4}
+  .q.wrong{border-color:var(--bad);background:#fef2f2}
+  .qt{font-size:16px;margin-bottom:8px}
+  .qt b{color:var(--brand);margin-right:6px}
+  .opt{display:block;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:16px}
+  .opt:hover{background:#eef2ff}
+  .opt input{margin-right:8px}
+  .opt.correct{background:#dcfce7;font-weight:600}
+  .opt.mine-wrong{background:#fee2e2;text-decoration:line-through}
+  input.fill{font-size:16px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;width:140px}
+  .exp{margin-top:10px;padding:10px 12px;background:#fff;border:1px dashed #94a3b8;border-radius:8px;font-size:14.5px}
+  .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;margin-left:6px;color:#fff;vertical-align:middle}
+  .tag.ok{background:var(--ok)}.tag.bad{background:var(--bad)}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.25;font-size:.95em}
+  .frac span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+  .frac span:last-child{padding:0 4px}
+  sup{font-size:.7em}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 40px}
+  button{font-size:16px;padding:10px 22px;border-radius:10px;border:none;cursor:pointer;background:var(--brand);color:#fff}
+  button.sec2{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+  #result{display:none;background:var(--card);border:2px solid var(--brand);border-radius:14px;padding:20px;margin-bottom:20px}
+  #score{font-size:52px;font-weight:800;color:var(--brand);line-height:1.1}
+  .bar{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+  .bar .name{width:210px}
+  .bar .track{flex:1;height:12px;background:#e5e7eb;border-radius:99px;overflow:hidden}
+  .bar .fillbar{height:100%;background:var(--brand)}
+  @media(max-width:560px){.bar .name{width:120px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>國一上 數學｜第 2 章 標準分解式與分數運算 進階卷</h1>
+  <div class="stat"><span id="timer">⏱ 40:00</span><span id="prog">已作答 0/25</span></div>
+</header>
+<main>
+  <div class="intro" id="intro">
+    <b>考試說明</b>
+    <ul>
+      <li>範圍：質因數分解、最大公因數與最小公倍數、分數加減乘除、指數律（正整數指數）。</li>
+      <li>共 25 題（選擇題與填充題），每題 4 分，滿分 100，建議時間 40 分鐘，時間到會自動交卷。</li>
+      <li>填充題請只填整數。交卷後會顯示各題對錯與詳解，並可「只重做錯題」。</li>
+      <li>進階卷：含應用題、數字規律、指數比大小與個位數字等題型，難度高於基礎卷，建議先完成基礎卷再挑戰。</li>
+    </ul>
+  </div>
+
+  <div id="result">
+    <div>你的成績</div>
+    <div><span id="score">0</span> <span style="font-size:20px">分</span></div>
+    <div id="summary" style="margin:6px 0 12px"></div>
+    <div id="bars"></div>
+    <div id="best" style="color:var(--muted);font-size:14px;margin-top:8px"></div>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="actions">
+    <button id="submitBtn">交卷</button>
+    <button id="retryWrong" class="sec2" style="display:none">只重做錯題</button>
+    <button id="retryAll" class="sec2" style="display:none">重做全部</button>
+  </div>
+</main>
+
+<script>
+const F=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+const M=(w,n,d)=>`${w}${F(n,d)}`;
+const P=(b,e)=>`${b}<sup>${e}</sup>`;
+
+const SECTIONS=["一、質因數與標準分解式","二、最大公因數與最小公倍數","三、分數的加減","四、分數的乘除","五、指數律"];
+
+const Q=[
+// ===== 一 =====
+{id:1,s:0,t:"fill",q:`540 的標準分解式為 ${P(2,"a")}×${P(3,"b")}×${P(5,"c")}，求 a×b×c＝？`,a:"6",
+ e:`540＝4×135＝${P(2,2)}×${P(3,3)}×5，a＝2、b＝3、c＝1，a×b×c＝6。`},
+{id:2,s:0,t:"fill",q:`正整數 n＝${P(2,"a")}×${P(3,2)} 共有 18 個正因數，則 a＝？`,a:"5",
+ e:`正因數個數＝(a＋1)×(2＋1)＝18，所以 a＋1＝6，a＝5。`},
+{id:3,s:0,t:"mc",q:"小於 50 的質數共有幾個？",o:["13","14","15","16"],a:2,
+ e:"2、3、5、7、11、13、17、19、23、29、31、37、41、43、47，共 15 個。（1 不是質數，也不是合數）"},
+{id:4,s:0,t:"mc",q:"下列哪一個數是某個整數的平方？",o:[`${P(2,3)}×${P(3,2)}`,`${P(2,2)}×${P(3,3)}`,`${P(2,4)}×${P(5,2)}×${P(7,2)}`,`${P(2,2)}×3×${P(5,2)}`],a:2,
+ e:"一個數是完全平方數，等於它的標準分解式中每個質因數的次方都是偶數。只有 C 的次方（4、2、2）全為偶數，它等於 (2²×5×7)²＝140²。"},
+{id:5,s:0,t:"fill",q:"120 乘以一個正整數 k，使乘積是某整數的平方，則 k 最小是多少？",a:"30",
+ e:`120＝${P(2,3)}×3×5，次方為奇數的質因數 2、3、5 都要再補一個，k＝2×3×5＝30。檢查：120×30＝3600＝${P(60,2)}。`},
+// ===== 二 =====
+{id:6,s:1,t:"fill",q:`${P(2,3)}×${P(3,2)}×5 與 ${P(2,2)}×${P(3,4)}×7 的最大公因數是多少？`,a:"36",
+ e:`相同質因數取較小次方：${P(2,2)}×${P(3,2)}＝4×9＝36。（5 和 7 只出現在一邊，不取）`},
+{id:7,s:1,t:"mc",q:"18、24、30 的最小公倍數是多少？",o:["120","180","360","720"],a:2,
+ e:`18＝2×${P(3,2)}，24＝${P(2,3)}×3，30＝2×3×5，每個質因數取最大次方：${P(2,3)}×${P(3,2)}×5＝360。`},
+{id:8,s:1,t:"fill",q:"兩個正整數的最大公因數為 12，最小公倍數為 180，而且兩數都是二位數，則這兩數的和＝？",a:"96",
+ e:`設兩數為 12m 與 12n（m、n 互質），則 12×m×n＝180，所以 m×n＝15。(m, n)＝(1, 15) 或 (3, 5)。(1, 15) 會得到 12 與 180，180 不是二位數；(3, 5) 得到 36 與 60，和＝96。`},
+{id:9,s:1,t:"fill",q:"甲、乙、丙三人在環形跑道上同方向跑步，從同一點同時出發。甲每 6 分鐘跑一圈，乙每 8 分鐘跑一圈，丙每 12 分鐘跑一圈。三人第一次同時回到起點時，三人一共跑了幾圈？",a:"9",
+ e:`第一次同時回到起點的時間＝6、8、12 的最小公倍數＝24 分鐘。甲跑 24÷6＝4 圈，乙跑 24÷8＝3 圈，丙跑 24÷12＝2 圈，共 4＋3＋2＝9 圈。`},
+{id:10,s:1,t:"fill",q:"有一個長 180 公分、寬 135 公分、高 90 公分的長方體箱子，要用大小相同的正方體積木剛好裝滿，且積木邊長盡量大。最少需要幾塊積木？",a:"24",
+ e:`邊長取 180、135、90 的最大公因數：180＝${P(2,2)}×${P(3,2)}×5，135＝${P(3,3)}×5，90＝2×${P(3,2)}×5，最大公因數＝${P(3,2)}×5＝45。長、寬、高分別放 4、3、2 塊，共 4×3×2＝24 塊。`},
+{id:11,s:1,t:"mc",q:"某數除以 6 餘 5、除以 8 餘 7、除以 10 餘 9，這樣的正整數中最小的是多少？",o:["59","119","239","479"],a:1,
+ e:`每次都「少 1 就整除」，所以某數加 1 是 6、8、10 的公倍數。最小公倍數＝${P(2,3)}×3×5＝120，所以某數最小為 120－1＝119。`},
+// ===== 三 =====
+{id:12,s:2,t:"mc",q:`${F(1,2)} ＋ ${F(1,6)} ＋ ${F(1,12)} ＋ ${F(1,20)} ＋ ${F(1,30)} ＝？`,o:[F(31,30),F(1,2),F(5,6),F(7,10)],a:2,
+ e:`分母 2＝1×2、6＝2×3、12＝3×4、20＝4×5、30＝5×6，而 ${F(1,"n×(n＋1)")}＝${F(1,"n")}－${F(1,"n＋1")}，所以原式＝(1－${F(1,2)})＋(${F(1,2)}－${F(1,3)})＋…＋(${F(1,5)}－${F(1,6)})，中間全部抵消，剩 1－${F(1,6)}＝${F(5,6)}。`},
+{id:13,s:2,t:"mc",q:`設 a＝${F(7,9)}，b＝${F(8,11)}，c＝${F(5,7)}，則 a、b、c 由大到小的排列為何？`,o:["b＞a＞c","c＞b＞a","a＞b＞c","a＞c＞b"],a:2,
+ e:`9、11、7 的最小公倍數是 693：a＝${F(539,693)}，b＝${F(504,693)}，c＝${F(495,693)}，所以 a＞b＞c。`},
+{id:14,s:2,t:"mc",q:`${M(3,2,5)} － (${M(1,1,2)} ＋ ${F(3,4)}) ＝？`,o:[M(2,3,20),M(1,13,20),M(2,1,20),M(1,3,20)],a:3,
+ e:`先算括號：${F(3,2)}＋${F(3,4)}＝${F(6,4)}＋${F(3,4)}＝${F(9,4)}。再算 ${F(17,5)}－${F(9,4)}＝${F(68,20)}－${F(45,20)}＝${F(23,20)}＝${M(1,3,20)}。`},
+{id:15,s:2,t:"fill",q:`一個水槽，單開甲管 3 小時可以注滿，單開乙管 6 小時可以注滿。兩管同時開，幾小時可以注滿？`,a:"2",
+ e:`把整個水槽看成 1。甲每小時注入 ${F(1,3)}，乙每小時注入 ${F(1,6)}，一起每小時注入 ${F(1,3)}＋${F(1,6)}＝${F(1,2)}，所以需要 1÷${F(1,2)}＝2 小時。`},
+// ===== 四 =====
+{id:16,s:3,t:"mc",q:`${F(2,3)} × ${F(9,10)} × ${F(5,6)} ÷ ${F(3,4)} ＝？`,o:[F(1,2),F(3,4),F(2,3),F(3,5)],a:2,
+ e:`${F(2,3)}×${F(9,10)}＝${F(3,5)}；×${F(5,6)}＝${F(1,2)}；÷${F(3,4)}＝${F(1,2)}×${F(4,3)}＝${F(2,3)}。`},
+{id:17,s:3,t:"mc",q:`${M(1,1,2)} ÷ ${F(3,4)} × ${F(2,3)} ＝？`,o:[M(1,1,3),F(3,4),F(8,9),F(2,3)],a:0,
+ e:`${F(3,2)}÷${F(3,4)}＝${F(3,2)}×${F(4,3)}＝2；2×${F(2,3)}＝${F(4,3)}＝${M(1,1,3)}。（乘除同級，由左往右算）`},
+{id:18,s:3,t:"fill",q:`某數的 ${F(3,5)} 是 18，則某數的 ${F(2,3)} 是多少？`,a:"20",
+ e:`某數＝18÷${F(3,5)}＝18×${F(5,3)}＝30，30 的 ${F(2,3)} 是 30×${F(2,3)}＝20。`},
+{id:19,s:3,t:"fill",q:`一桶油，第一次用去全部的 ${F(1,4)}，第二次用去「剩下的」${F(2,5)}，這時還剩 18 公升，原來有幾公升？`,a:"40",
+ e:`第一次後剩 ${F(3,4)}；第二次後剩 ${F(3,4)}×(1－${F(2,5)})＝${F(3,4)}×${F(3,5)}＝${F(9,20)}。所以原有 18÷${F(9,20)}＝18×${F(20,9)}＝40 公升。`},
+{id:20,s:3,t:"fill",q:`(${F(1,2)} ＋ ${F(1,3)}) ÷ (${F(1,2)} － ${F(1,3)}) ＝？`,a:"5",
+ e:`括號先算：${F(1,2)}＋${F(1,3)}＝${F(5,6)}；${F(1,2)}－${F(1,3)}＝${F(1,6)}。${F(5,6)}÷${F(1,6)}＝${F(5,6)}×6＝5。`},
+// ===== 五 =====
+{id:21,s:4,t:"mc",q:`${P(2,10)} ÷ ${P(4,3)} ＝？`,o:[P(2,7),P(2,4),P(4,7),P(2,3)],a:1,
+ e:`先把底數化成相同：${P(4,3)}＝(${P(2,2)})${"<sup>3</sup>"}＝${P(2,6)}，所以 ${P(2,10)}÷${P(2,6)}＝${P(2,"10－6")}＝${P(2,4)}。`},
+{id:22,s:4,t:"fill",q:`若 ${P(3,"x")} × ${P(9,2)} ÷ 27 ＝ ${P(3,6)}，則 x＝？`,a:"5",
+ e:`${P(9,2)}＝${P(3,4)}，27＝${P(3,3)}。左式＝${P(3,"x＋4－3")}＝${P(3,"x＋1")}＝${P(3,6)}，所以 x＋1＝6，x＝5。`},
+{id:23,s:4,t:"fill",q:`(${P(2,3)})${"<sup>4</sup>"} × (${P(2,2)})${"<sup>3</sup>"} ÷ ${P(2,8)} ＝ ${P(2,"k")}，求 k＝？`,a:"10",
+ e:`(${P(2,3)})${"<sup>4</sup>"}＝${P(2,12)}，(${P(2,2)})${"<sup>3</sup>"}＝${P(2,6)}。${P(2,12)}×${P(2,6)}÷${P(2,8)}＝${P(2,"12＋6－8")}＝${P(2,10)}，k＝10。`},
+{id:24,s:4,t:"fill",q:`${P(3,2025)} 的個位數字是多少？`,a:"3",
+ e:`3 的次方個位數字每 4 個一循環：${P(3,1)}→3、${P(3,2)}→9、${P(3,3)}→7、${P(3,4)}→1，然後重複。2025÷4＝506 餘 1，所以個位數字與 ${P(3,1)} 相同，是 3。`},
+{id:25,s:4,t:"mc",q:`設 a＝${P(2,55)}，b＝${P(3,44)}，c＝${P(5,33)}，則 a、b、c 由大到小的排列為何？`,o:["a＞b＞c","b＞c＞a","c＞b＞a","c＞a＞b"],a:2,
+ e:`指數 55、44、33 都是 11 的倍數：a＝(${P(2,5)})${"<sup>11</sup>"}＝${P(32,11)}，b＝(${P(3,4)})${"<sup>11</sup>"}＝${P(81,11)}，c＝(${P(5,3)})${"<sup>11</sup>"}＝${P(125,11)}。指數相同，底數越大越大，所以 c＞b＞a。`}
+];
+
+const TOTAL_SEC=40*60;
+let active=Q.slice(), answers={}, submitted=false, left=TOTAL_SEC, tm=null, practice=false;
+
+const $=id=>document.getElementById(id);
+
+function render(){
+  const quiz=$("quiz"); quiz.innerHTML="";
+  let lastSec=-1;
+  active.forEach((q,i)=>{
+    if(q.s!==lastSec){ lastSec=q.s; const h=document.createElement("div"); h.className="sec"; h.textContent=SECTIONS[q.s]; quiz.appendChild(h); }
+    const d=document.createElement("div"); d.className="q"; d.id="q"+q.id;
+    let body=`<div class="qt"><b>${q.id}.</b>${q.q}</div>`;
+    if(q.t==="mc"){
+      body+=q.o.map((o,k)=>`<label class="opt" data-k="${k}"><input type="radio" name="q${q.id}" value="${k}">(${"ABCD"[k]}) ${o}</label>`).join("");
+    }else{
+      body+=`<input class="fill" type="text" inputmode="numeric" name="q${q.id}" placeholder="填入整數" autocomplete="off">`;
+    }
+    body+=`<div class="exp" style="display:none"></div>`;
+    d.innerHTML=body; quiz.appendChild(d);
+  });
+  quiz.querySelectorAll("input").forEach(el=>el.addEventListener("input",updateProg));
+  updateProg();
+}
+
+function collect(){
+  answers={};
+  active.forEach(q=>{
+    if(q.t==="mc"){ const c=document.querySelector(`input[name="q${q.id}"]:checked`); answers[q.id]=c?+c.value:null; }
+    else{ const v=document.querySelector(`input[name="q${q.id}"]`).value.trim(); answers[q.id]=v===""?null:v; }
+  });
+}
+function updateProg(){
+  if(submitted) return;
+  collect();
+  const n=Object.values(answers).filter(v=>v!==null).length;
+  $("prog").textContent=`已作答 ${n}/${active.length}`;
+}
+function isRight(q,v){
+  if(v===null) return false;
+  if(q.t==="mc") return v===q.a;
+  const x=parseFloat(String(v).replace(/[^\d.\-]/g,"")); return !isNaN(x)&&x===parseFloat(q.a);
+}
+
+function submit(auto){
+  if(submitted) return;
+  collect();
+  const blank=Object.values(answers).filter(v=>v===null).length;
+  if(!auto && blank>0 && !confirm(`還有 ${blank} 題尚未作答，確定要交卷嗎？`)) return;
+  submitted=true; clearInterval(tm);
+  let right=0; const secStat=SECTIONS.map(()=>({r:0,n:0}));
+  active.forEach(q=>{
+    const ok=isRight(q,answers[q.id]); if(ok) right++;
+    secStat[q.s].n++; if(ok) secStat[q.s].r++;
+    const d=$("q"+q.id); d.classList.add(ok?"right":"wrong");
+    d.querySelector(".qt").insertAdjacentHTML("beforeend",`<span class="tag ${ok?"ok":"bad"}">${ok?"答對":(answers[q.id]===null?"未作答":"答錯")}</span>`);
+    if(q.t==="mc"){
+      d.querySelectorAll(".opt").forEach(l=>{
+        const k=+l.dataset.k; l.querySelector("input").disabled=true;
+        if(k===q.a) l.classList.add("correct");
+        else if(k===answers[q.id]) l.classList.add("mine-wrong");
+      });
+    }else{
+      const inp=d.querySelector("input.fill"); inp.disabled=true;
+      if(!ok) inp.insertAdjacentHTML("afterend",` <b style="color:var(--ok)">正確答案：${q.a}</b>`);
+    }
+    const ex=d.querySelector(".exp"); ex.style.display="block"; ex.innerHTML="<b>詳解：</b>"+q.e;
+  });
+  const pts=Math.round(right/active.length*100);
+  $("result").style.display="block";
+  $("score").textContent=pts;
+  const lv=pts>=90?"精熟！可以進入下一章。":pts>=70?"大致掌握，針對錯題再練一次。":pts>=50?"基礎尚可，建議先複習標準分解式與通分，再重做。":"建議回到課本例題，先把質因數分解與通分練熟。";
+  $("summary").textContent=`答對 ${right}/${active.length} 題（${practice?"錯題練習":"完整進階卷"}）。${lv}`;
+  $("bars").innerHTML=secStat.map((s,i)=>s.n?`<div class="bar"><div class="name">${SECTIONS[i]}</div><div class="track"><div class="fillbar" style="width:${s.r/s.n*100}%"></div></div><div>${s.r}/${s.n}</div></div>`:"").join("");
+  if(!practice){
+    try{ const b=Math.max(+(localStorage.getItem("math7a_ch2_adv_best")||0),pts); localStorage.setItem("math7a_ch2_adv_best",b); $("best").textContent=`本機最高分：${b} 分`; }catch(e){}
+  }
+  $("submitBtn").style.display="none";
+  $("retryAll").style.display="inline-block";
+  if(right<active.length) $("retryWrong").style.display="inline-block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function start(list,isPractice){
+  active=list; practice=isPractice; submitted=false; answers={};
+  $("result").style.display="none";
+  $("submitBtn").style.display="inline-block";
+  $("retryAll").style.display="none"; $("retryWrong").style.display="none";
+  render();
+  clearInterval(tm);
+  if(practice){ $("timer").textContent="練習模式（不計時）"; }
+  else{
+    left=TOTAL_SEC; $("timer").textContent="⏱ 40:00";
+    tm=setInterval(()=>{ left--; const m=String(Math.floor(left/60)).padStart(2,"0"),s=String(left%60).padStart(2,"0");
+      $("timer").textContent=`⏱ ${m}:${s}`; if(left<=0){ alert("時間到，自動交卷。"); submit(true);} },1000);
+  }
+  window.scrollTo({top:0});
+}
+
+$("submitBtn").onclick=()=>submit(false);
+$("retryAll").onclick=()=>start(Q.slice(),false);
+$("retryWrong").onclick=()=>{
+  const wrong=active.filter(q=>!isRight(q,answers[q.id]));
+  start(wrong,true);
+};
+start(Q.slice(),false);
+</script>
+</body>
+</html>
